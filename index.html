@@ -280,6 +280,21 @@
         .bar-ice { background: linear-gradient(90deg, #c0541a, #e07b35); }
         .bar-ev  { background: linear-gradient(90deg, #1a5f9a, #3b8fd4); }
 
+        /* Equivalent gasoline price */
+        .equiv-value { font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
+        .equiv-value small { font-size: 0.9rem; font-weight: 600; color: #6a6a6a; }
+        .equiv-text { font-size: 0.85rem; line-height: 1.6; color: #9d9d9d; margin: 10px 0 20px; }
+        .equiv-text strong { color: #e0e0e0; }
+        .equiv-scroll { overflow-x: auto; }
+        .equiv-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+        .equiv-table th, .equiv-table td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #333333; white-space: nowrap; }
+        .equiv-table th { color: #9d9d9d; font-weight: 600; }
+        .equiv-table th:first-child { text-align: left; }
+        .equiv-table .hl { background: #2d2d30; }
+        .equiv-table th.hl { color: #ffffff; }
+        .equiv-table td.current { outline: 2px solid #a78bfa; outline-offset: -2px; font-weight: 800; }
+        .equiv-legend { font-size: 0.75rem; line-height: 1.6; color: #8a8a8a; margin-top: 12px; }
+
         /* Chart */
         .chart-card {
             background: #252526;
@@ -357,6 +372,11 @@
             .bar-card { padding: 16px; }
             .bar-label { width: 90px; min-width: 90px; font-size: 0.72rem; }
             .bar-fill { font-size: 0.72rem; min-width: 60px; padding: 0 8px; }
+
+            /* Equivalent price table */
+            .equiv-table { font-size: 0.78rem; }
+            .equiv-table th, .equiv-table td { padding: 9px 6px; }
+            .equiv-table thead th:first-child { white-space: normal; }
 
             /* Chart — taller plot area on portrait mobile, text stays normal size */
             .chart-card { padding: 16px; }
@@ -529,6 +549,17 @@
         </div>
     </div>
 
+    <!-- ── EQUIVALENT GASOLINE PRICE ── -->
+    <div class="bar-card">
+        <div class="section-title" data-i18n="eq.title">Equivalent Gasoline Price</div>
+        <div class="equiv-value color-ev"><span id="equivValue">—</span> <small data-i18n="unit.czk-liter">CZK / liter</small></div>
+        <div class="equiv-text" id="equivText"></div>
+        <div class="equiv-scroll">
+            <table class="equiv-table" id="equivTable"></table>
+        </div>
+        <div class="equiv-legend" id="equivLegend"></div>
+    </div>
+
     <!-- ── CHART ── -->
     <div class="chart-card">
         <h3>&#128200; <span data-i18n="chart.title">Cumulative Cost Over Distance</span></h3>
@@ -586,6 +617,11 @@
             'chart.ice.p':    'ICE \u2013 purchase + fuel cost',
             'chart.ev':       'EV \u2013 cumulative energy cost',
             'chart.ev.p':     'EV \u2013 purchase + energy cost',
+            'eq.title':       'Equivalent Gasoline Price',
+            'eq.text':        'Your EV costs <strong>{ev}\u202f{cur}</strong> per 100\u202fkm. An ICE car using <strong>{l}\u202fl / 100\u202fkm</strong> would cost the same to run if gasoline were <strong>{eq}\u202f{cur} / liter</strong>. You entered {pump}\u202f{cur} / liter.',
+            'eq.empty':       'Enter the fuel consumption of an ICE car to see the equivalent price.',
+            'eq.corner':      'l\u00a0/\u00a0100\u202fkm\u00a0\u2193 {cur}\u00a0/\u00a0kWh\u00a0\u2192',
+            'eq.legend':      'Table values are in {cur} / liter, for an EV using {kwh}\u202fkWh / 100\u202fkm. <span class="color-savings">Green</span>: EV is cheaper to run than the ICE car at your fuel price of {pump}\u202f{cur} / liter. <span class="color-ice">Orange</span>: EV costs the same or more. The outlined cell is your current input.',
             'footer':         'Values are estimates for comparison purposes only. Actual costs depend on driving style, temperature, tariff, and other factors.',
             'unit.czk':       'CZK',
             'unit.czk-liter': 'CZK / liter',
@@ -594,6 +630,8 @@
             'unit.czk-month': 'CZK / month',
             'unit.km-year':   'km / year',
             // Breakeven messages — use {x} placeholders
+            'bk.needBoth':'\u2139\uFE0F Enter the purchase price of <strong>both</strong> cars to see the breakeven point. Until then, only running costs are compared.',
+            'bk.needKm':  '\u2139\uFE0F Enter your annual distance to see the breakeven point.',
             'bk.dayOne':  '\u2705 <strong>EV wins from day one.</strong> It costs {diff}\u202f{cur} <em>less</em> upfront and saves <strong>{savings}\u202f{cur}/year</strong> on running costs.',
             'bk.good':    '\uD83C\uDFC1 <strong>Breakeven after {yrs} years</strong> ({km}\u202fkm). At {annual}\u202fkm/year the EV recoups its {prem}\u202f{cur} price premium, then saves <strong>{savings}\u202f{cur} every year</strong>.',
             'bk.noBk':    '\u26A0\uFE0F The EV costs <strong>{prem}\u202f{cur} more</strong> upfront and is also more expensive to run \u2014 no breakeven point exists.',
@@ -639,6 +677,11 @@
             'chart.ice.p':    'Spalovací \u2013 pořízení + palivo',
             'chart.ev':       'EV \u2013 kumulativní náklady na energii',
             'chart.ev.p':     'EV \u2013 pořízení + energie',
+            'eq.title':       'Ekvivalentní cena benzínu',
+            'eq.text':        'Váš elektromobil stojí <strong>{ev}\u202f{cur}</strong> na 100\u202fkm. Spalovací auto se spotřebou <strong>{l}\u202fl / 100\u202fkm</strong> by jezdilo za stejné peníze, kdyby benzín stál <strong>{eq}\u202f{cur} / litr</strong>. Zadali jste {pump}\u202f{cur} / litr.',
+            'eq.empty':       'Zadejte spotřebu spalovacího auta pro výpočet ekvivalentní ceny.',
+            'eq.corner':      'l\u00a0/\u00a0100\u202fkm\u00a0\u2193 {cur}\u00a0/\u00a0kWh\u00a0\u2192',
+            'eq.legend':      'Hodnoty v tabulce jsou v {cur} / litr pro elektromobil se spotřebou {kwh}\u202fkWh / 100\u202fkm. <span class="color-savings">Zelená</span>: provoz EV je levnější než u spalovacího auta při vaší ceně paliva {pump}\u202f{cur} / litr. <span class="color-ice">Oranžová</span>: EV vyjde stejně nebo dráž. Orámovaná buňka odpovídá zadaným hodnotám.',
             'footer':         'Hodnoty jsou pouze orientační. Skutečné náklady závisí na stylu jízdy, teplotě, tarifu a dalších faktorech.',
             'unit.czk':       'Kč',
             'unit.czk-liter': 'Kč / litr',
@@ -646,6 +689,8 @@
             'unit.czk-year':  'Kč / rok',
             'unit.czk-month': 'Kč / měsíc',
             'unit.km-year':   'km / rok',
+            'bk.needBoth':'\u2139\uFE0F Pro výpočet bodu zvratu zadejte pořizovací cenu <strong>obou</strong> aut. Do té doby se porovnávají jen provozní náklady.',
+            'bk.needKm':  '\u2139\uFE0F Pro výpočet bodu zvratu zadejte roční vzdálenost.',
             'bk.dayOne':  '\u2705 <strong>EV se vyplatí od prvního dne.</strong> Je o {diff}\u202f{cur} <em>levnější</em> na pořízení a ušetří <strong>{savings}\u202f{cur}/rok</strong> na provozu.',
             'bk.good':    '\uD83C\uDFC1 <strong>Bod zvratu po {yrs} letech</strong> ({km}\u202fkm). Při {annual}\u202fkm/rok EV splatí příplatek {prem}\u202f{cur} a pak ušetří <strong>{savings}\u202f{cur} každý rok</strong>.',
             'bk.noBk':    '\u26A0\uFE0F EV stojí o <strong>{prem}\u202f{cur} více</strong> a je zároveň dražší na provoz \u2014 bod zvratu neexistuje.',
@@ -715,6 +760,8 @@
 
     function get(id) { return parseFloat(document.getElementById(id).value) || 0; }
     function fmt(n)  { return Math.round(n).toLocaleString('cs-CZ'); }
+    function fmt1(n) { return n.toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+    function fmtIn(n){ return n.toLocaleString('cs-CZ', { maximumFractionDigits: 2 }); }
     function fmtK(n) {
         if (Math.abs(n) >= 1000) return (n / 1000).toFixed(1).replace('.', ',') + 'k';
         return Math.round(n);
@@ -736,11 +783,13 @@
         const km      = get('annualKm');
         const cur     = t('unit.czk');
 
-        const prem = (evBuy > 0 || iceBuy > 0) ? evBuy - iceBuy : 0;
+        // Purchase prices are only comparable once both are known
+        const hasBoth = evBuy > 0 && iceBuy > 0;
+        const prem = hasBoth ? evBuy - iceBuy : 0;
 
         // Premium display
         const premEl = document.getElementById('premiumDisplay');
-        if (evBuy > 0 || iceBuy > 0) {
+        if (hasBoth) {
             premEl.textContent = (prem >= 0 ? '+' : '') + fmt(prem);
             premEl.style.color = prem > 0 ? '#a78bfa' : '#6abf7b';
         } else {
@@ -767,8 +816,11 @@
         document.getElementById('barIceLabel').textContent = fmt(iceAnnual) + '\u202f' + cur;
         document.getElementById('barEvLabel').textContent  = fmt(evAnnual)  + '\u202f' + cur;
 
+        // Equivalent gasoline price
+        renderEquivalent(iceC, iceP, evC, evP);
+
         // Chart
-        buildChart(icePer100, evPer100, km, iceBuy, evBuy);
+        buildChart(icePer100, evPer100, km, hasBoth ? iceBuy : 0, hasBoth ? evBuy : 0);
 
         // Breakeven notes
         const good = document.getElementById('breakevenGood');
@@ -776,7 +828,13 @@
         good.style.display = 'none';
         warn.style.display = 'none';
 
-        if (evBuy > 0 || iceBuy > 0) {
+        if (hasBoth !== (evBuy > 0 || iceBuy > 0)) {
+            warn.style.display = 'block';
+            warn.innerHTML = t('bk.needBoth');
+        } else if (hasBoth && km <= 0) {
+            warn.style.display = 'block';
+            warn.innerHTML = t('bk.needKm');
+        } else if (hasBoth) {
             if (prem <= 0 && savings >= 0) {
                 good.style.display = 'block';
                 good.innerHTML = fill('bk.dayOne', { diff: fmt(Math.abs(prem)), savings: fmt(savings), cur });
@@ -804,6 +862,46 @@
                 });
             }
         }
+    }
+
+    // ── EQUIVALENT GASOLINE PRICE ────────────────────────────────────
+    // Fuel price at which the ICE car costs the same per km as the EV:
+    // (kWh/100 km × CZK/kWh) ÷ l/100 km
+    const EQ_LITERS  = [4, 5, 6, 7, 8, 10, 12];
+    const EQ_CHARGES = [3, 5, 8, 10, 12];
+
+    function withCurrent(base, current) {
+        const all = current > 0 ? base.concat(current) : base;
+        return [...new Set(all)].sort((a, b) => a - b);
+    }
+
+    function renderEquivalent(iceC, iceP, evC, evP) {
+        const cur  = t('unit.czk');
+        const pump = fmtIn(iceP);
+        const has  = iceC > 0;
+        const eq   = has ? evC * evP / iceC : 0;
+
+        document.getElementById('equivValue').textContent = has ? fmt1(eq) : '—';
+        document.getElementById('equivText').innerHTML = has
+            ? fill('eq.text', { ev: fmtIn(evC * evP), l: fmtIn(iceC), eq: fmt1(eq), pump, cur })
+            : t('eq.empty');
+
+        const charges = withCurrent(EQ_CHARGES, evP);
+        const head = charges.map(c => `<th scope="col" class="${c === evP ? 'hl' : ''}">${fmtIn(c)}</th>`).join('');
+        const rows = withCurrent(EQ_LITERS, iceC).map(l => {
+            const cells = charges.map(c => {
+                const val = evC * c / l;
+                const cls = [val < iceP ? 'color-savings' : 'color-ice'];
+                if (l === iceC || c === evP) cls.push('hl');
+                if (l === iceC && c === evP) cls.push('current');
+                return `<td class="${cls.join(' ')}">${fmt1(val)}</td>`;
+            }).join('');
+            return `<tr><th scope="row" class="${l === iceC ? 'hl' : ''}">${fmtIn(l)}\u202fl</th>${cells}</tr>`;
+        }).join('');
+
+        document.getElementById('equivTable').innerHTML =
+            `<thead><tr><th>${fill('eq.corner', { cur })}</th>${head}</tr></thead><tbody>${rows}</tbody>`;
+        document.getElementById('equivLegend').innerHTML = fill('eq.legend', { kwh: fmtIn(evC), pump, cur });
     }
 
     // ── CHART ────────────────────────────────────────────────────────
@@ -865,7 +963,7 @@
                         borderColor: '#3e3e42',
                         borderWidth: 1,
                         callbacks: {
-                            title: items => items[0].label + '\u202f000 km',
+                            title: items => fmt(totalKm / steps * items[0].dataIndex) + '\u202fkm',
                             label: ctx => ` ${ctx.dataset.label.split('\u2013')[0].trim()}: ${ctx.parsed.y.toLocaleString('cs-CZ')}\u202f${t('unit.czk')}`
                         }
                     }
